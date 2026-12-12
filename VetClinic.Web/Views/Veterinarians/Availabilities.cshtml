@@ -1,0 +1,97 @@
+@using VetClinic.Web.ViewModels
+@model VetAvailabilityPageViewModel
+@{
+    ViewData["Title"] = "Müsaitlik Saatleri";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2 class="mb-0">@Model.VeterinarianName — Müsaitlik Saatleri</h2>
+        <small class="text-muted">
+            @Model.ClinicName çalışma saatleri: @Model.ClinicOpeningTime.ToString("HH:mm") - @Model.ClinicClosingTime.ToString("HH:mm")
+        </small>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary">Hekim Listesine Dön</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card shadow-sm">
+            <div class="card-header fw-semibold">Yeni Müsaitlik Aralığı Ekle</div>
+            <div class="card-body">
+                <form asp-action="AddAvailability" method="post">
+                    <input type="hidden" asp-for="VeterinarianId" />
+
+                    <div class="mb-3">
+                        <label asp-for="DayOfWeek" class="form-label"></label>
+                        <select asp-for="DayOfWeek" class="form-select">
+                            <option value="@DayOfWeek.Monday">Pazartesi</option>
+                            <option value="@DayOfWeek.Tuesday">Salı</option>
+                            <option value="@DayOfWeek.Wednesday">Çarşamba</option>
+                            <option value="@DayOfWeek.Thursday">Perşembe</option>
+                            <option value="@DayOfWeek.Friday">Cuma</option>
+                            <option value="@DayOfWeek.Saturday">Cumartesi</option>
+                            <option value="@DayOfWeek.Sunday">Pazar</option>
+                        </select>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-6 mb-3">
+                            <label asp-for="StartTime" class="form-label"></label>
+                            <input asp-for="StartTime" type="time" value="@Model.StartTime.ToString("HH:mm")" class="form-control" />
+                        </div>
+                        <div class="col-6 mb-3">
+                            <label asp-for="EndTime" class="form-label"></label>
+                            <input asp-for="EndTime" type="time" value="@Model.EndTime.ToString("HH:mm")" class="form-control" />
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">+ Aralık Ekle</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card shadow-sm">
+            <div class="card-header fw-semibold">Tanımlı Haftalık Program</div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Gün</th>
+                            <th>Saat Aralığı</th>
+                            <th class="text-end">İşlem</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.Availabilities.Any())
+                        {
+                            <tr>
+                                <td colspan="3" class="text-center text-muted py-4">Henüz müsaitlik saati tanımlanmamış.</td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var slot in Model.Availabilities)
+                            {
+                                <tr>
+                                    <td class="fw-semibold">@VetAvailabilityPageViewModel.GetTurkishDayName(slot.DayOfWeek)</td>
+                                    <td>@slot.StartTime.ToString("HH:mm") - @slot.EndTime.ToString("HH:mm")</td>
+                                    <td class="text-end">
+                                        <form asp-action="DeleteAvailability" method="post" class="d-inline"
+                                              onsubmit="return confirm('Bu müsaitlik dilimini silmek istediğinize emin misiniz?');">
+                                            <input type="hidden" name="id" value="@slot.Id" />
+                                            <input type="hidden" name="veterinarianId" value="@Model.VeterinarianId" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

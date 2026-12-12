@@ -26,8 +26,16 @@
 
                         @if (User.IsInRole(Roles.Admin))
                         {
-                            <li class="nav-item">
-                                <span class="nav-link text-warning fw-semibold">Admin Paneli</span>
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle text-warning fw-semibold" href="#" role="button"
+                                   data-bs-toggle="dropdown" aria-expanded="false">
+                                    Admin Paneli
+                                </a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" asp-controller="Clinics" asp-action="Index">Klinikler</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Services" asp-action="Index">Hizmetler</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Veterinarians" asp-action="Index">Veteriner Hekimler</a></li>
+                                </ul>
                             </li>
                         }
                         @if (User.IsInRole(Roles.Veteriner))

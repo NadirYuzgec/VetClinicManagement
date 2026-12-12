@@ -1,0 +1,70 @@
+@model List<VetClinic.Web.Models.Entities.Veterinarian>
+@{
+    ViewData["Title"] = "Veteriner Hekim Yönetimi";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Veteriner Hekimler</h2>
+    <a asp-action="Create" class="btn btn-primary">+ Yeni Hekim</a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Ad Soyad</th>
+                    <th>Klinik</th>
+                    <th>Uzmanlık</th>
+                    <th>Verebildiği Hizmetler</th>
+                    <th>Müsaitlik</th>
+                    <th>Durum</th>
+                    <th class="text-end">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var v in Model)
+                {
+                    <tr>
+                        <td>
+                            <div class="fw-semibold">@v.FullName</div>
+                            @if (v.User is not null)
+                            {
+                                <small class="text-muted">@v.User.Email</small>
+                            }
+                        </td>
+                        <td>@v.Clinic.Name</td>
+                        <td>@v.Specialty</td>
+                        <td>
+                            @if (v.VeterinarianServices.Any())
+                            {
+                                @foreach (var vs in v.VeterinarianServices)
+                                {
+                                    <span class="badge bg-light text-dark border me-1 mb-1">@vs.ServiceItem.Name</span>
+                                }
+                            }
+                            else
+                            {
+                                <span class="text-muted small">Atanmamış</span>
+                            }
+                        </td>
+                        <td>@v.Availabilities.Count gün/dilim</td>
+                        <td>
+                            <span class="badge @(v.IsActive ? "bg-success" : "bg-secondary")">
+                                @(v.IsActive ? "Aktif" : "Pasif")
+                            </span>
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Availabilities" asp-route-id="@v.Id" class="btn btn-sm btn-outline-info">Müsaitlik</a>
+                            <a asp-action="Edit" asp-route-id="@v.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                            <form asp-action="Delete" asp-route-id="@v.Id" method="post" class="d-inline"
+                                  onsubmit="return confirm('Bu veteriner hekimi silmek istediğinize emin misiniz?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

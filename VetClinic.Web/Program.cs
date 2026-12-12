@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VetClinic.Web.Data;
 using VetClinic.Web.Models.Entities;
+using VetClinic.Web.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -18,7 +19,6 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
         options.User.RequireUniqueEmail = true;
         options.SignIn.RequireConfirmedAccount = false;
 
-        // Yönetici parolası gereksinimi için parola kısıtlarını uyarla
         options.Password.RequiredLength = 3;
         options.Password.RequireDigit = false;
         options.Password.RequireLowercase = false;
@@ -39,6 +39,11 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.SlidingExpiration = true;
     options.ExpireTimeSpan = TimeSpan.FromHours(6);
 });
+
+// Ortak Servis Katmanı (MVC, REST API ve MCP ortak kullanır)
+builder.Services.AddScoped<IClinicService, ClinicService>();
+builder.Services.AddScoped<IServiceItemService, ServiceItemService>();
+builder.Services.AddScoped<IVeterinarianService, VetClinic.Web.Services.VeterinarianService>();
 
 var app = builder.Build();
 
