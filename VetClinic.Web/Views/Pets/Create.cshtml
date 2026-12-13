@@ -1,0 +1,75 @@
+@using System.Globalization
+@model VetClinic.Web.ViewModels.PetFormViewModel
+@{
+    ViewData["Title"] = "Yeni Evcil Hayvan";
+}
+
+<h2 class="mb-3">Yeni Evcil Hayvan Ekle</h2>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <form asp-action="Create" method="post" enctype="multipart/form-data" novalidate>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Name" class="form-label"></label>
+                    <input asp-for="Name" class="form-control" placeholder="Örn: Pamuk, Karabaş" />
+                    <span asp-validation-for="Name" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Species" class="form-label"></label>
+                    <input asp-for="Species" class="form-control" list="speciesSuggestions" placeholder="Kedi, Köpek, Kuş..." />
+                    <datalist id="speciesSuggestions">
+                        <option value="Kedi"></option>
+                        <option value="Köpek"></option>
+                        <option value="Kuş"></option>
+                        <option value="Tavşan"></option>
+                    </datalist>
+                    <span asp-validation-for="Species" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label asp-for="Breed" class="form-label"></label>
+                    <input asp-for="Breed" class="form-control" placeholder="Örn: Tekir, Golden Retriever" />
+                    <span asp-validation-for="Breed" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label asp-for="BirthDate" class="form-label"></label>
+                    <input asp-for="BirthDate" type="date" value="@(Model.BirthDate?.ToString("yyyy-MM-dd"))" class="form-control" />
+                    <span asp-validation-for="BirthDate" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label asp-for="WeightKg" class="form-label"></label>
+                    <input asp-for="WeightKg" type="number" step="0.1" min="0.05" max="250"
+                           value="@(Model.WeightKg > 0 ? Model.WeightKg.ToString("0.##", CultureInfo.InvariantCulture) : "")"
+                           class="form-control" placeholder="Örn: 4.5" />
+                    <span asp-validation-for="WeightKg" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="PhotoFile" class="form-label"></label>
+                <input asp-for="PhotoFile" type="file" accept=".jpg,.jpeg,.png,.webp" class="form-control" />
+                <span asp-validation-for="PhotoFile" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Notes" class="form-label"></label>
+                <textarea asp-for="Notes" class="form-control" rows="2" placeholder="Kronik rahatsızlık, alerji veya özel notlar..."></textarea>
+                <span asp-validation-for="Notes" class="text-danger small"></span>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Kaydet</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">İptal</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

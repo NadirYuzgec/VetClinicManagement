@@ -485,3 +485,6 @@ $RECYCLE.BIN/
 *.db
 *.db-shm
 *.db-wal
+
+# Runtime uploaded user files
+VetClinic.Web/wwwroot/uploads/
