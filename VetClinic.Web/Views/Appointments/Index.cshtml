@@ -1,0 +1,82 @@
+@using VetClinic.Web.Models.Entities
+@using VetClinic.Web.ViewModels
+@model AppointmentIndexViewModel
+@{
+    ViewData["Title"] = Model.PageTitle;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h2 class="mb-0">@Model.PageTitle</h2>
+    @if (Model.CanBook)
+    {
+        <a asp-action="Create" class="btn btn-primary">+ Yeni Randevu Al</a>
+    }
+</div>
+
+<div class="mb-3 d-flex flex-wrap gap-1">
+    <a asp-action="Index"
+       class="btn btn-sm @(Model.SelectedStatus is null ? "btn-dark" : "btn-outline-dark")">Tümü</a>
+    @foreach (AppointmentStatus st in Enum.GetValues<AppointmentStatus>())
+    {
+        <a asp-action="Index" asp-route-status="@st"
+           class="btn btn-sm @(Model.SelectedStatus == st ? "btn-dark" : "btn-outline-secondary")">
+            @AppointmentViewHelpers.GetStatusLabel(st)
+        </a>
+    }
+</div>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Tarih & Saat</th>
+                    <th>Hasta (Evcil Hayvan)</th>
+                    <th>Hizmet</th>
+                    <th>Veteriner Hekim</th>
+                    <th>Ücret</th>
+                    <th>Durum</th>
+                    <th class="text-end">İşlem</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Appointments.Any())
+                {
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">Kayıtlı randevu bulunamadı.</td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var a in Model.Appointments)
+                    {
+                        <tr>
+                            <td class="text-nowrap">
+                                <div class="fw-semibold">@a.StartTime.ToString("dd.MM.yyyy")</div>
+                                <small class="text-muted">@a.StartTime.ToString("HH:mm") - @a.EndTime.ToString("HH:mm") (@a.DurationMinutes dk)</small>
+                            </td>
+                            <td>
+                                <div class="fw-semibold">@a.Pet.Name <span class="text-muted fw-normal">(@a.Pet.Species)</span></div>
+                                <small class="text-muted">Sahip: @a.Pet.Owner.FullName</small>
+                            </td>
+                            <td>
+                                <div>@a.ServiceItem.Name</div>
+                                <small class="text-muted">@a.Clinic.Name</small>
+                            </td>
+                            <td>@a.Veterinarian.FullName</td>
+                            <td class="fw-semibold text-nowrap">@a.Price.ToString("N0") TL</td>
+                            <td>
+                                <span class="badge @AppointmentViewHelpers.GetStatusBadgeClass(a.Status)">
+                                    @AppointmentViewHelpers.GetStatusLabel(a.Status)
+                                </span>
+                            </td>
+                            <td class="text-end">
+                                <a asp-action="Details" asp-route-id="@a.Id" class="btn btn-sm btn-outline-primary">Detay / Yönet</a>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

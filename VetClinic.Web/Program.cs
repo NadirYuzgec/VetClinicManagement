@@ -46,6 +46,7 @@ builder.Services.AddScoped<IServiceItemService, ServiceItemService>();
 builder.Services.AddScoped<IVeterinarianService, VetClinic.Web.Services.VeterinarianService>();
 builder.Services.AddScoped<IPetService, PetService>();
 builder.Services.AddScoped<IVaccinationService, VaccinationService>();
+builder.Services.AddScoped<IAppointmentService, AppointmentService>();
 
 var app = builder.Build();
 

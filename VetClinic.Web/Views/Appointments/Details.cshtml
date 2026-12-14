@@ -1,0 +1,117 @@
+@using VetClinic.Web.Models.Entities
+@using VetClinic.Web.ViewModels
+@model AppointmentDetailsViewModel
+@{
+    var a = Model.Appointment;
+    ViewData["Title"] = $"Randevu #{a.Id}";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="d-flex align-items-center gap-2">
+        <h2 class="mb-0">Randevu #@a.Id</h2>
+        <span class="badge @AppointmentViewHelpers.GetStatusBadgeClass(a.Status) fs-6">
+            @AppointmentViewHelpers.GetStatusLabel(a.Status)
+        </span>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary">Randevulara Dön</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card shadow-sm">
+            <div class="card-header fw-semibold">Randevu Bilgileri</div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4 text-muted">Klinik</dt>
+                    <dd class="col-sm-8 fw-semibold">@a.Clinic.Name</dd>
+
+                    <dt class="col-sm-4 text-muted">Hizmet</dt>
+                    <dd class="col-sm-8">@a.ServiceItem.Name (@a.DurationMinutes dk)</dd>
+
+                    <dt class="col-sm-4 text-muted">Ücret</dt>
+                    <dd class="col-sm-8 fw-semibold">@a.Price.ToString("N0") TL</dd>
+
+                    <dt class="col-sm-4 text-muted">Tarih & Saat</dt>
+                    <dd class="col-sm-8">@a.StartTime.ToString("dd.MM.yyyy HH:mm") - @a.EndTime.ToString("HH:mm")</dd>
+
+                    <dt class="col-sm-4 text-muted">Veteriner Hekim</dt>
+                    <dd class="col-sm-8">@a.Veterinarian.FullName (@a.Veterinarian.Specialty)</dd>
+
+                    <dt class="col-sm-4 text-muted">Evcil Hayvan</dt>
+                    <dd class="col-sm-8">
+                        <a asp-controller="Pets" asp-action="Details" asp-route-id="@a.PetId" class="fw-semibold text-decoration-none">
+                            @a.Pet.Name
+                        </a> (@a.Pet.Species) — Sahip: @a.Pet.Owner.FullName
+                    </dd>
+
+                    @if (!string.IsNullOrWhiteSpace(a.OwnerNotes))
+                    {
+                        <dt class="col-sm-4 text-muted">Hayvan Sahibi Notu</dt>
+                        <dd class="col-sm-8">@a.OwnerNotes</dd>
+                    }
+
+                    @if (!string.IsNullOrWhiteSpace(a.ExaminationNotes))
+                    {
+                        <dt class="col-sm-4 text-muted">Muayene Notu</dt>
+                        <dd class="col-sm-8"><div class="p-2 bg-light border rounded">@a.ExaminationNotes</div></dd>
+                    }
+
+                    @if (!string.IsNullOrWhiteSpace(a.RejectionReason))
+                    {
+                        <dt class="col-sm-4 text-muted">Red / İptal Nedeni</dt>
+                        <dd class="col-sm-8 text-danger">@a.RejectionReason</dd>
+                    }
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        @if (Model.CanVetManage)
+        {
+            <div class="card shadow-sm mb-3">
+                <div class="card-header fw-semibold bg-light">Hekim / Yönetici İşlemleri</div>
+                <div class="card-body">
+                    @if (a.Status == AppointmentStatus.Pending)
+                    {
+                        <form asp-action="Approve" asp-route-id="@a.Id" method="post" class="mb-3">
+                            <button type="submit" class="btn btn-success w-100">Randevuyu Onayla</button>
+                        </form>
+                    }
+
+                    <form asp-action="Complete" asp-route-id="@a.Id" method="post" class="mb-3">
+                        <label class="form-label small fw-semibold">Muayene Notu & Bulgular</label>
+                        <textarea name="examinationNotes" class="form-control form-control-sm mb-2" rows="3"
+                                  placeholder="Uygulanan tedavi, reçete veya kontrol önerisi...">@a.ExaminationNotes</textarea>
+                        <button type="submit" class="btn btn-primary btn-sm w-100">Muayeneyi Tamamla & Notu Kaydet</button>
+                    </form>
+
+                    <hr />
+
+                    <form asp-action="Reject" asp-route-id="@a.Id" method="post"
+                          onsubmit="return confirm('Randevuyu reddetmek istediğinize emin misiniz?');">
+                        <label class="form-label small fw-semibold text-danger">Randevuyu Reddet</label>
+                        <input type="text" name="rejectionReason" class="form-control form-control-sm mb-2"
+                               placeholder="Red nedeni (isteğe bağlı)" />
+                        <button type="submit" class="btn btn-outline-danger btn-sm w-100">Reddet</button>
+                    </form>
+                </div>
+            </div>
+        }
+
+        @if (Model.CanOwnerCancel)
+        {
+            <div class="card shadow-sm">
+                <div class="card-header fw-semibold">Randevu İptali</div>
+                <div class="card-body">
+                    <form asp-action="Cancel" asp-route-id="@a.Id" method="post"
+                          onsubmit="return confirm('Bu randevuyu iptal etmek istediğinize emin misiniz?');">
+                        <input type="text" name="cancelReason" class="form-control form-control-sm mb-2"
+                               placeholder="İptal nedeni (isteğe bağlı)" />
+                        <button type="submit" class="btn btn-outline-secondary btn-sm w-100">Randevuyu İptal Et</button>
+                    </form>
+                </div>
+            </div>
+        }
+    </div>
+</div>
