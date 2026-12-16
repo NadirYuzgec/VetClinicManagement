@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using VetClinic.Web.Data;
+using VetClinic.Web.Mcp;
 using VetClinic.Web.Models.Entities;
 using VetClinic.Web.Services;
 
@@ -49,10 +50,11 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.SlidingExpiration = true;
     options.ExpireTimeSpan = TimeSpan.FromHours(6);
 
-    // /api/* isteklerinde 302 yönlendirme yerine 401/403 döndür
+    // /api/* ve /mcp isteklerinde 302 yönlendirme yerine 401/403 döndür
     options.Events.OnRedirectToLogin = context =>
     {
-        if (context.Request.Path.StartsWithSegments("/api"))
+        if (context.Request.Path.StartsWithSegments("/api") ||
+            context.Request.Path.StartsWithSegments("/mcp"))
         {
             context.Response.StatusCode = StatusCodes.Status401Unauthorized;
             return Task.CompletedTask;
@@ -63,7 +65,8 @@ builder.Services.ConfigureApplicationCookie(options =>
 
     options.Events.OnRedirectToAccessDenied = context =>
     {
-        if (context.Request.Path.StartsWithSegments("/api"))
+        if (context.Request.Path.StartsWithSegments("/api") ||
+            context.Request.Path.StartsWithSegments("/mcp"))
         {
             context.Response.StatusCode = StatusCodes.Status403Forbidden;
             return Task.CompletedTask;
@@ -73,7 +76,7 @@ builder.Services.ConfigureApplicationCookie(options =>
     };
 });
 
-// REST API için ek JWT Bearer şeması (MVC varsayılan Cookie şemasını bozmaz)
+// REST API ve MCP için ek JWT Bearer şeması (MVC varsayılan Cookie şemasını bozmaz)
 var jwtKey = builder.Configuration["Jwt:Key"] ?? "VetClinic-Dev-Jwt-Signing-Key-2026-Minimum-32-Chars!";
 builder.Services.AddAuthentication()
     .AddJwtBearer(options =>
@@ -98,6 +101,9 @@ builder.Services.AddScoped<IPetService, PetService>();
 builder.Services.AddScoped<IVaccinationService, VaccinationService>();
 builder.Services.AddScoped<IAppointmentService, AppointmentService>();
 builder.Services.AddScoped<IReportService, ReportService>();
+
+// MCP (Model Context Protocol) Sunucu Servisi
+builder.Services.AddScoped<IMcpServerService, McpServerService>();
 
 var app = builder.Build();
 

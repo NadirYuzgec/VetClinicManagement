@@ -1,0 +1,241 @@
+@{
+    ViewData["Title"] = "AI / MCP Asistan Konsolu";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h2 class="mb-0">AI / MCP Asistan Konsolu</h2>
+        <small class="text-muted">
+            Model Context Protocol (JSON-RPC 2.0) &middot; Canlı Uç Nokta: <code>POST /mcp</code>
+        </small>
+    </div>
+    <a href="/mcp/info" target="_blank" class="btn btn-sm btn-outline-secondary">MCP Sunucu Bilgisi (/mcp/info)</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card shadow-sm mb-3">
+            <div class="card-header fw-semibold bg-light">Hızlı Türkçe Asistan Sorgusu</div>
+            <div class="card-body">
+                <p class="small text-muted mb-2">
+                    Doğal dilde bir istek yazın veya hazır komutlardan birine tıklayın; istemci bunu doğrudan
+                    <code>POST /mcp</code> JSON-RPC 2.0 <code>tools/call</code> çağrısına çevirir.
+                </p>
+
+                <div class="input-group mb-3">
+                    <input id="nlInput" type="text" class="form-control"
+                           placeholder="Örn: Aktif klinikleri listele / Yaklaşan aşıları göster..." />
+                    <button id="nlRunBtn" class="btn btn-primary" type="button">Çalıştır</button>
+                </div>
+
+                <div class="d-flex flex-wrap gap-1">
+                    <button type="button" class="btn btn-sm btn-outline-secondary quick-prompt"
+                            data-prompt="Aktif klinikleri ve çalışma saatlerini listele">Klinikler</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary quick-prompt"
+                            data-prompt="Tüm hizmetleri ve ücretlerini listele">Hizmetler & Ücretler</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary quick-prompt"
+                            data-prompt="Aktif veteriner hekimleri bul">Veteriner Hekimler</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary quick-prompt"
+                            data-prompt="Yaklaşan aşı takvimini göster">Yaklaşan Aşılar</button>
+                    <button type="button" class="btn btn-sm btn-outline-warning text-dark quick-prompt"
+                            data-prompt="Klinik istatistiklerini getir">Klinik İstatistikleri (Admin)</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-header fw-semibold bg-light d-flex justify-content-between align-items-center">
+                <span>Doğrudan MCP Araç Çağrısı</span>
+                <span id="toolCountBadge" class="badge bg-dark">Yükleniyor...</span>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label for="toolSelect" class="form-label small fw-semibold">MCP Aracı (<code>tools/list</code>)</label>
+                    <select id="toolSelect" class="form-select"></select>
+                    <div id="toolDesc" class="form-text mt-1"></div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="toolArgs" class="form-label small fw-semibold">JSON Parametreleri (<code>arguments</code>)</label>
+                    <textarea id="toolArgs" class="form-control font-monospace small" rows="5">{}</textarea>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button id="callToolBtn" type="button" class="btn btn-success flex-fill">tools/call Gönder</button>
+                    <button id="initBtn" type="button" class="btn btn-outline-dark">initialize</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card shadow-sm mb-3">
+            <div class="card-header fw-semibold d-flex justify-content-between align-items-center">
+                <span>Asistan / Araç Çıktısı</span>
+                <span id="resultStatus" class="badge bg-secondary">Hazır</span>
+            </div>
+            <div class="card-body">
+                <pre id="toolOutput" class="bg-light border rounded p-3 mb-0 small" style="max-height: 360px; overflow: auto;">Henüz bir MCP çağrısı yapılmadı.</pre>
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-header fw-semibold bg-dark text-light small">Canlı JSON-RPC 2.0 Trafiği (Request / Response)</div>
+            <div class="card-body bg-dark text-light p-3">
+                <div class="small text-info mb-1">Request → POST /mcp</div>
+                <pre id="rawRequest" class="text-light small mb-3" style="max-height: 150px; overflow: auto;">-</pre>
+                <div class="small text-warning mb-1">Response ← JSON-RPC 2.0</div>
+                <pre id="rawResponse" class="text-light small mb-0" style="max-height: 220px; overflow: auto;">-</pre>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            let rpcId = 1;
+            let loadedTools = [];
+
+            const toolSelect = document.getElementById('toolSelect');
+            const toolDesc = document.getElementById('toolDesc');
+            const toolArgs = document.getElementById('toolArgs');
+            const toolCountBadge = document.getElementById('toolCountBadge');
+            const toolOutput = document.getElementById('toolOutput');
+            const resultStatus = document.getElementById('resultStatus');
+            const rawRequest = document.getElementById('rawRequest');
+            const rawResponse = document.getElementById('rawResponse');
+            const nlInput = document.getElementById('nlInput');
+
+            const sampleArgs = {
+                klinikleri_listele: {},
+                hizmetleri_listele: { maxPrice: 2000 },
+                uygun_veteriner_bul: { specialty: "", serviceItemId: 1, date: new Date(Date.now() + 86400000).toISOString().slice(0, 10) },
+                asi_takvimi: { withinDays: 30 },
+                randevu_olustur: { petId: 1, veterinarianId: 1, serviceItemId: 1, startTime: new Date(Date.now() + 86400000).toISOString().slice(0, 10) + "T10:00", ownerNotes: "MCP asistan üzerinden oluşturuldu" },
+                randevu_durum_guncelle: { appointmentId: 1, action: "approve", note: "" },
+                klinik_istatistikleri: {}
+            };
+
+            async function sendRpc(method, params) {
+                const payload = { jsonrpc: "2.0", id: rpcId++, method };
+                if (params !== undefined) payload.params = params;
+
+                rawRequest.textContent = JSON.stringify(payload, null, 2);
+                resultStatus.className = "badge bg-info text-dark";
+                resultStatus.textContent = "Çalışıyor...";
+
+                const res = await fetch('/mcp', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await res.json();
+                rawResponse.textContent = JSON.stringify(data, null, 2);
+
+                if (!res.ok || data.error) {
+                    resultStatus.className = "badge bg-danger";
+                    resultStatus.textContent = "Hata";
+                    toolOutput.textContent = data.error ? `${data.error.code}: ${data.error.message}` : `HTTP ${res.status}`;
+                    return data;
+                }
+
+                if (method === 'tools/call' && data.result && Array.isArray(data.result.content)) {
+                    const isErr = data.result.isError === true;
+                    resultStatus.className = isErr ? "badge bg-warning text-dark" : "badge bg-success";
+                    resultStatus.textContent = isErr ? "İş Kuralı / Yetki Uyarısı" : "Başarılı";
+                    toolOutput.textContent = data.result.content.map(c => c.text).join('\n');
+                } else {
+                    resultStatus.className = "badge bg-success";
+                    resultStatus.textContent = "Başarılı";
+                    toolOutput.textContent = JSON.stringify(data.result, null, 2);
+                }
+
+                return data;
+            }
+
+            async function loadTools() {
+                const res = await sendRpc('tools/list');
+                loadedTools = (res && res.result && res.result.tools) ? res.result.tools : [];
+                toolCountBadge.textContent = `${loadedTools.length} araç`;
+                toolSelect.innerHTML = loadedTools
+                    .map(t => `<option value="${t.name}">${t.name}</option>`)
+                    .join('');
+                updateSelectedToolInfo();
+            }
+
+            function updateSelectedToolInfo() {
+                const selected = loadedTools.find(t => t.name === toolSelect.value);
+                if (!selected) return;
+                toolDesc.textContent = selected.description;
+                toolArgs.value = JSON.stringify(sampleArgs[selected.name] ?? {}, null, 2);
+            }
+
+            function routeNaturalLanguage(prompt) {
+                const text = prompt.toLowerCase();
+                if (text.includes('istatistik') || text.includes('ciro') || text.includes('rapor')) {
+                    return { name: 'klinik_istatistikleri', args: {} };
+                }
+                if (text.includes('aşı') || text.includes('asi')) {
+                    return { name: 'asi_takvimi', args: { withinDays: 30 } };
+                }
+                if (text.includes('hizmet') || text.includes('ücret') || text.includes('fiyat')) {
+                    return { name: 'hizmetleri_listele', args: {} };
+                }
+                if (text.includes('veteriner') || text.includes('hekim') || text.includes('müsait')) {
+                    return { name: 'uygun_veteriner_bul', args: {} };
+                }
+                return { name: 'klinikleri_listele', args: {} };
+            }
+
+            toolSelect.addEventListener('change', updateSelectedToolInfo);
+
+            document.getElementById('callToolBtn').addEventListener('click', async () => {
+                let parsedArgs = {};
+                try {
+                    parsedArgs = toolArgs.value.trim() ? JSON.parse(toolArgs.value) : {};
+                } catch {
+                    resultStatus.className = "badge bg-danger";
+                    resultStatus.textContent = "Geçersiz JSON";
+                    toolOutput.textContent = "Parametre alanı geçerli bir JSON nesnesi olmalıdır.";
+                    return;
+                }
+                await sendRpc('tools/call', { name: toolSelect.value, arguments: parsedArgs });
+            });
+
+            document.getElementById('initBtn').addEventListener('click', () => {
+                sendRpc('initialize', {
+                    protocolVersion: '2025-03-26',
+                    capabilities: {},
+                    clientInfo: { name: 'vetclinic-web-console', version: '1.0.0' }
+                });
+            });
+
+            async function runNaturalQuery() {
+                const prompt = nlInput.value.trim();
+                if (!prompt) return;
+                const routed = routeNaturalLanguage(prompt);
+                toolSelect.value = routed.name;
+                updateSelectedToolInfo();
+                toolArgs.value = JSON.stringify(routed.args, null, 2);
+                await sendRpc('tools/call', { name: routed.name, arguments: routed.args });
+            }
+
+            document.getElementById('nlRunBtn').addEventListener('click', runNaturalQuery);
+            nlInput.addEventListener('keydown', e => {
+                if (e.key === 'Enter') runNaturalQuery();
+            });
+
+            document.querySelectorAll('.quick-prompt').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    nlInput.value = btn.dataset.prompt;
+                    runNaturalQuery();
+                });
+            });
+
+            loadTools();
+        })();
+    </script>
+}
