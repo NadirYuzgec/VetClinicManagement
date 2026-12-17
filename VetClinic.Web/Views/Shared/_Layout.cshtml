@@ -1,4 +1,7 @@
 ﻿@using VetClinic.Web.Data
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
+}
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -9,11 +12,11 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/VetClinic.Web.styles.css" asp-append-version="true" />
 </head>
-<body>
+<body class="d-flex flex-column min-vh-100">
     <header>
-        <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm mb-4">
+        <nav class="navbar navbar-expand-lg navbar-dark vc-navbar shadow-sm mb-4">
             <div class="container">
-                <a class="navbar-brand fw-semibold" asp-controller="Home" asp-action="Index">VetClinic</a>
+                <a class="navbar-brand fw-bold tracking-tight" asp-controller="Home" asp-action="Index">VetClinic</a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
                         aria-controls="mainNav" aria-expanded="false" aria-label="Menüyü aç">
                     <span class="navbar-toggler-icon"></span>
@@ -21,14 +24,15 @@
                 <div class="collapse navbar-collapse" id="mainNav">
                     <ul class="navbar-nav me-auto">
                         <li class="nav-item">
-                            <a class="nav-link" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
+                            <a class="nav-link @(currentController == "Home" ? "active" : "")"
+                               asp-controller="Home" asp-action="Index">Ana Sayfa</a>
                         </li>
 
                         @if (User.IsInRole(Roles.Admin))
                         {
                             <li class="nav-item dropdown">
-                                <a class="nav-link dropdown-toggle text-warning fw-semibold" href="#" role="button"
-                                   data-bs-toggle="dropdown" aria-expanded="false">
+                                <a class="nav-link dropdown-toggle text-warning fw-semibold @(currentController is "Clinics" or "Services" or "Veterinarians" ? "active" : "")"
+                                   href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                                     Admin Paneli
                                 </a>
                                 <ul class="dropdown-menu">
@@ -44,32 +48,38 @@
                         @if (User.IsInRole(Roles.Veteriner))
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-info fw-semibold" asp-controller="Appointments" asp-action="Index">Randevularım</a>
+                                <a class="nav-link text-info fw-semibold @(currentController == "Appointments" ? "active" : "")"
+                                   asp-controller="Appointments" asp-action="Index">Randevularım</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link text-light" asp-controller="Pets" asp-action="Index">Hastalar</a>
+                                <a class="nav-link text-light @(currentController == "Pets" ? "active" : "")"
+                                   asp-controller="Pets" asp-action="Index">Hastalar</a>
                             </li>
                         }
                         @if (User.IsInRole(Roles.Uye))
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-light" asp-controller="Pets" asp-action="Index">Evcil Hayvanlarım</a>
+                                <a class="nav-link text-light @(currentController == "Pets" ? "active" : "")"
+                                   asp-controller="Pets" asp-action="Index">Evcil Hayvanlarım</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link text-light" asp-controller="Appointments" asp-action="Index">Randevularım</a>
+                                <a class="nav-link text-light @(currentController == "Appointments" ? "active" : "")"
+                                   asp-controller="Appointments" asp-action="Index">Randevularım</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link text-warning fw-semibold" asp-controller="Appointments" asp-action="Create">+ Randevu Al</a>
+                                <a class="nav-link text-warning fw-semibold"
+                                   asp-controller="Appointments" asp-action="Create">+ Randevu Al</a>
                             </li>
                         }
                         @if (User.Identity?.IsAuthenticated == true)
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-info" asp-controller="Assistant" asp-action="Index">AI / MCP Asistan</a>
+                                <a class="nav-link text-info @(currentController == "Assistant" ? "active" : "")"
+                                   asp-controller="Assistant" asp-action="Index">AI / MCP Asistan</a>
                             </li>
                         }
                         <li class="nav-item">
-                            <a class="nav-link text-secondary" href="/swagger" target="_blank">API Docs</a>
+                            <a class="nav-link text-light opacity-75" href="/swagger" target="_blank">API Docs</a>
                         </li>
                     </ul>
 
@@ -105,7 +115,7 @@
                                 <a class="btn btn-outline-light btn-sm" asp-controller="Account" asp-action="Login">Giriş Yap</a>
                             </li>
                             <li class="nav-item">
-                                <a class="btn btn-primary btn-sm" asp-controller="Account" asp-action="Register">Üye Ol</a>
+                                <a class="btn btn-warning btn-sm fw-semibold" asp-controller="Account" asp-action="Register">Üye Ol</a>
                             </li>
                         }
                     </ul>
@@ -114,30 +124,34 @@
         </nav>
     </header>
 
-    <div class="container">
+    <div class="container flex-grow-1">
         @if (TempData["Success"] is string successMsg)
         {
-            <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
                 @successMsg
                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
             </div>
         }
         @if (TempData["Error"] is string errorMsg)
         {
-            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
                 @errorMsg
                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
             </div>
         }
 
-        <main role="main" class="pb-4">
+        <main role="main" class="pb-5">
             @RenderBody()
         </main>
     </div>
 
-    <footer class="border-top footer text-muted py-3 mt-auto">
-        <div class="container small">
-            &copy; 2026 - VetClinic Randevu ve Hasta Takip Sistemi
+    <footer class="border-top bg-white text-muted py-3 mt-auto">
+        <div class="container d-flex flex-wrap justify-content-between align-items-center small">
+            <span>&copy; 2026 VetClinic — Veteriner Kliniği Randevu ve Hasta Takip Sistemi</span>
+            <span class="d-flex gap-3">
+                <a href="/swagger" target="_blank" class="text-decoration-none text-muted">OpenAPI / Swagger</a>
+                <a href="/mcp/info" target="_blank" class="text-decoration-none text-muted">MCP Server</a>
+            </span>
         </div>
     </footer>
 

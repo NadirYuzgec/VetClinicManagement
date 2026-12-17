@@ -118,6 +118,15 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseStaticFiles();
+
+// API/MCP yanıtlarını bozmadan yalnızca MVC rotaları için Türkçe HTTP durum sayfası
+app.UseWhen(
+    ctx => !ctx.Request.Path.StartsWithSegments("/api") &&
+           !ctx.Request.Path.StartsWithSegments("/mcp") &&
+           !ctx.Request.Path.StartsWithSegments("/openapi") &&
+           !ctx.Request.Path.StartsWithSegments("/swagger"),
+    branch => branch.UseStatusCodePagesWithReExecute("/Home/HttpStatus", "?code={0}"));
+
 app.UseRouting();
 
 app.UseAuthentication();
