@@ -296,6 +296,8 @@ Terminalde görünen adres (varsayılan `http://localhost:5166` veya `https://lo
 
 ## MCP (Model Context Protocol) Sunucusu (`POST /mcp`)
 
+### MCP İstemcisi Üzerinden Araç Listeleme ve Çağrı Örneği
+![MCP İstemci Çağrısı](docs/screenshots/06-mcp-istemci-cagrisi.png)
 Protokol sürümü `2025-03-26` ile uyumlu Streamable HTTP JSON-RPC 2.0 sunucusu `initialize`, `ping`, `tools/list` ve `tools/call` metodlarını destekler. Kayıtlı **9 araç**:
 
 1. `klinikleri_listele` — Aktif klinikleri, adreslerini ve çalışma saatlerini getirir.
