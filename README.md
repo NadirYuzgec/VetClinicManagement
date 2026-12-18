@@ -5,10 +5,9 @@ ASP.NET Core MVC (**.NET 10 LTS**), Entity Framework Core (Code First + SQLite),
 ---
 
 ## Proje ve Geliştirici Bilgileri
-* **Alan:** Web Programlama
-* **Geliştirici:** Ahmet Nadir Yüzgeç
-* **Teknoloji Yığını:** `.NET 10 LTS`, `ASP.NET Core MVC`, `Entity Framework Core 10`, `SQLite`, `ASP.NET Core Identity`, `JWT Bearer`, `Bootstrap 5`, `OpenAPI / Swagger UI`, `MCP (JSON-RPC 2.0 Streamable HTTP)`, `Ollama (Opsiyonel Yerel LLM)`
 
+* **Teknoloji Yığını:** `.NET 10 LTS`, `ASP.NET Core MVC`, `Entity Framework Core 10`, `SQLite`, `ASP.NET Core Identity`, `JWT Bearer`, `Bootstrap 5`, `OpenAPI / Swagger UI`, `MCP (JSON-RPC 2.0 Streamable HTTP)`, `Ollama (Opsiyonel Yerel LLM)`
+* **Geliştirici:** Ahmet Nadir Yüzgeç - B211210050_1A
 ---
 
 ## Sistem Mimarisi
@@ -108,6 +107,23 @@ erDiagram
 
 ---
 
+## Ekran Görüntüleri
+
+### Ziyaretçi Ana Sayfası & Klinik Vitrini
+![Ziyaretçi Ana Sayfası](docs/screenshots/01-ana-sayfa.png)
+
+### Rol Bazlı Kontrol Panelleri ve Klinik Asistanı
+
+| Yönetici Kontrol Paneli (Admin) | Veteriner Hekim Çalışma Alanı |
+| :---: | :---: |
+| ![Yönetici Kontrol Paneli](docs/screenshots/02-yonetici-paneli.png) | ![Veteriner Hekim Paneli](docs/screenshots/03-veteriner-paneli.png) |
+
+| Hayvan Sahibi Paneli (Üye) | Klinik Asistanı (Hibrit AI + MCP) |
+| :---: | :---: |
+| ![Hayvan Sahibi Paneli](docs/screenshots/04-uye-paneli.png) | ![Klinik Asistanı](docs/screenshots/05-klinik-asistani.png) |
+
+---
+
 ## Kurulum ve Çalıştırma (Sıfır Bağımlılık)
 
 Veritabanı olarak **SQLite** kullanıldığı için harici veritabanı kurulumu gerekmez. Uygulama ilk açılışta EF Core migration'larını otomatik uygular ve örnek verileri (`DbSeeder`) idempotent olarak yükler.
@@ -152,16 +168,6 @@ Terminalde görünen adres (varsayılan `http://localhost:5166` veya `https://lo
 
 ---
 
-## Hazır Test Hesapları (`DbSeeder`)
-
-| Rol | E-posta | Şifre | Erişim Kapsamı |
-| :--- | :--- | :--- | :--- |
-| **Admin** | `b211210050` || Tüm CRUD panelleri, istatistikler, geliştirici araçları (Swagger/MCP) |
-| **Veteriner** | `selin.kaya@vetclinic.local` | `vet123` | Kendi randevularını onay/red/tamamlama, hasta ve aşı takibi |
-| **Veteriner** | `kerem.demir@vetclinic.local` | `vet123` | Kendi randevularını onay/red/tamamlama, hasta ve aşı takibi |
-| **Üye** | `/Account/Register` üzerinden kayıt | Kullanıcı seçimi | Kendi evcil hayvanları, aşı karnesi, randevu oluşturma/iptal ve Klinik Asistanı |
-
----
 
 ## REST API Uç Noktaları (`/api/*`)
 
@@ -208,6 +214,8 @@ Protokol sürümü `2025-03-26` ile uyumlu Streamable HTTP JSON-RPC 2.0 sunucusu
 VetClinicManagement/
 ├── VetClinicManagement.sln
 ├── README.md
+├── docs/
+│   └── screenshots/          # Uygulama arayüz ekran görüntüleri
 └── VetClinic.Web/
     ├── Controllers/
     │   ├── Api/              # REST API ve MCP (McpController) uç noktaları
