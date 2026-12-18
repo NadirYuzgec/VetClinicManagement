@@ -156,7 +156,7 @@ Terminalde görünen adres (varsayılan `http://localhost:5166` veya `https://lo
 
 | Rol | E-posta | Şifre | Erişim Kapsamı |
 | :--- | :--- | :--- | :--- |
-| **Admin** | `b211210050@sakarya.edu.tr` | `sau` | Tüm CRUD panelleri, istatistikler, geliştirici araçları (Swagger/MCP) |
+| **Admin** | `b211210050` | Tüm CRUD panelleri, istatistikler, geliştirici araçları (Swagger/MCP) |
 | **Veteriner** | `selin.kaya@vetclinic.local` | `vet123` | Kendi randevularını onay/red/tamamlama, hasta ve aşı takibi |
 | **Veteriner** | `kerem.demir@vetclinic.local` | `vet123` | Kendi randevularını onay/red/tamamlama, hasta ve aşı takibi |
 | **Üye** | `/Account/Register` üzerinden kayıt | Kullanıcı seçimi | Kendi evcil hayvanları, aşı karnesi, randevu oluşturma/iptal ve Klinik Asistanı |
