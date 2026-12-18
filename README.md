@@ -6,8 +6,10 @@ ASP.NET Core MVC (**.NET 10 LTS**), Entity Framework Core (Code First + SQLite),
 
 ## Proje ve Geliştirici Bilgileri
 
+* **Geliştirici:** Ahmet Nadir Yüzgeç
+* **No:** B211210050_1A
 * **Teknoloji Yığını:** `.NET 10 LTS`, `ASP.NET Core MVC`, `Entity Framework Core 10`, `SQLite`, `ASP.NET Core Identity`, `JWT Bearer`, `Bootstrap 5`, `OpenAPI / Swagger UI`, `MCP (JSON-RPC 2.0 Streamable HTTP)`, `Ollama (Opsiyonel Yerel LLM)`
-* **Geliştirici:** Ahmet Nadir Yüzgeç - B211210050_1A
+
 ---
 
 ## Sistem Mimarisi
@@ -70,20 +72,111 @@ flowchart TB
 
 ```mermaid
 erDiagram
-    ApplicationUser ||--o{ Pet : "sahip olur"
-    ApplicationUser ||--o| Veterinarian : "hekim hesabi"
-    Clinic ||--o{ ServiceItem : "sunar"
-    Clinic ||--o{ Veterinarian : "calistirir"
-    Clinic ||--o{ Appointment : "ev sahipligi yapar"
-    Veterinarian ||--o{ VeterinarianService : "verebilir"
-    ServiceItem ||--o{ VeterinarianService : "atanir"
-    Veterinarian ||--o{ VetAvailability : "haftalik program"
-    Veterinarian ||--o{ Appointment : "muayene eder"
-    Veterinarian ||--o{ VaccinationRecord : "uygular"
-    Pet ||--o{ VaccinationRecord : "asi karnesi"
-    Pet ||--o{ Appointment : "randevu alir"
-    ServiceItem ||--o{ Appointment : "secilen hizmet"
+    ApplicationUser {
+        string Id PK
+        string FullName
+        string Email UK
+        string UserName UK
+        string PasswordHash
+        string PhoneNumber
+    }
+
+    Clinic {
+        int Id PK
+        string Name
+        string Address
+        string Phone
+        TimeOnly OpeningTime
+        TimeOnly ClosingTime
+        bool IsActive
+    }
+
+    ServiceItem {
+        int Id PK
+        int ClinicId FK
+        string Name
+        string Description
+        int DurationMinutes
+        decimal Price
+        bool IsActive
+    }
+
+    Veterinarian {
+        int Id PK
+        int ClinicId FK
+        string UserId FK,UK
+        string FullName
+        string Specialty
+        string Bio
+        bool IsActive
+    }
+
+    VeterinarianService {
+        int VeterinarianId PK,FK
+        int ServiceItemId PK,FK
+    }
+
+    VetAvailability {
+        int Id PK
+        int VeterinarianId FK
+        int DayOfWeek
+        TimeOnly StartTime
+        TimeOnly EndTime
+        bool IsAvailable
+    }
+
+    Pet {
+        int Id PK
+        string OwnerId FK
+        string Name
+        string Species
+        string Breed
+        DateOnly BirthDate
+        decimal WeightKg
+        string PhotoUrl
+    }
+
+    VaccinationRecord {
+        int Id PK
+        int PetId FK
+        int AdministeredByVetId FK
+        string VaccineName
+        DateOnly AdministeredDate
+        DateOnly NextDueDate
+        string Notes
+    }
+
+    Appointment {
+        int Id PK
+        int ClinicId FK
+        int PetId FK
+        int VeterinarianId FK
+        int ServiceItemId FK
+        DateTime StartTime
+        DateTime EndTime
+        decimal Price
+        int Status
+        string OwnerNotes
+        string ExaminationNotes
+        string RejectionReason
+    }
+
+    ApplicationUser ||--o{ Pet : "sahip olur (OwnerId)"
+    ApplicationUser ||--o| Veterinarian : "hekim hesabi (UserId)"
+    Clinic ||--o{ ServiceItem : "sunar (ClinicId)"
+    Clinic ||--o{ Veterinarian : "calistirir (ClinicId)"
+    Clinic ||--o{ Appointment : "ev sahipligi yapar (ClinicId)"
+    Veterinarian ||--o{ VeterinarianService : "verebilir (VeterinarianId)"
+    ServiceItem ||--o{ VeterinarianService : "atanir (ServiceItemId)"
+    Veterinarian ||--o{ VetAvailability : "haftalik program (VeterinarianId)"
+    Veterinarian ||--o{ Appointment : "muayene eder (VeterinarianId)"
+    Veterinarian ||--o{ VaccinationRecord : "uygular (AdministeredByVetId)"
+    Pet ||--o{ VaccinationRecord : "asi karnesi (PetId)"
+    Pet ||--o{ Appointment : "randevu alir (PetId)"
+    ServiceItem ||--o{ Appointment : "secilen hizmet (ServiceItemId)"
 ```
+
+> **Not:** EF Core SQLite sağlayıcısı `int` / `bool` / `enum` (`Status`, `DayOfWeek`) alanlarını `INTEGER`, `string` / `DateTime` / `DateOnly` / `TimeOnly` / `decimal` alanlarını `TEXT` olarak depolar. `Veterinarian` ve `ServiceItem` arasındaki çoka-çok (N:M) ilişki, bileşik birincil anahtarlı (`VeterinarianId + ServiceItemId`) `VeterinarianService` ara tablosuyla 3NF'e uygun biçimde çözülmüştür.
 
 ---
 
@@ -168,6 +261,15 @@ Terminalde görünen adres (varsayılan `http://localhost:5166` veya `https://lo
 
 ---
 
+## Hazır Test Hesapları (`DbSeeder`)
+
+| Rol | E-posta | Şifre | Erişim Kapsamı |
+| :--- | :--- | :--- | :--- |
+| **Veteriner** | `selin.kaya@vetclinic.local` | `vet123` | Kendi randevularını onay/red/tamamlama, hasta ve aşı takibi |
+| **Veteriner** | `kerem.demir@vetclinic.local` | `vet123` | Kendi randevularını onay/red/tamamlama, hasta ve aşı takibi |
+| **Üye** | `/Account/Register` üzerinden kayıt | Kullanıcı seçimi | Kendi evcil hayvanları, aşı karnesi, randevu oluşturma/iptal ve Klinik Asistanı |
+
+---
 
 ## REST API Uç Noktaları (`/api/*`)
 
